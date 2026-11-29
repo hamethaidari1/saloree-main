@@ -36,6 +36,7 @@ import { Navbar, Footer } from "@/components/marketplace/shared";
 import { StoreFooter, StoreHeader, StoreNotFound } from "@/components/marketplace/storefront";
 import { Toaster } from "@/components/ui/sonner";
 import { SideWidget } from "@/components/marketplace/side-widget";
+import { CookieConsentModal } from "@/components/CookieConsentModal";
 import { SupportNotifier } from "@/components/support/notifier";
 import type { Store } from "@/data/catalog";
 import { catalogQuery } from "@/services/catalog";
@@ -313,6 +314,7 @@ function RootComponent() {
                 dir={dirFor(i18n.locale)}
                 position={dirFor(i18n.locale) === "rtl" ? "bottom-left" : "bottom-right"}
               />
+              <CookieConsentModal />
             </CartProvider>
           </CountryProvider>
         </AuthProvider>
