@@ -37,6 +37,7 @@ import { StoreFooter, StoreHeader, StoreNotFound } from "@/components/marketplac
 import { Toaster } from "@/components/ui/sonner";
 import { SideWidget } from "@/components/marketplace/side-widget";
 import { CookieConsentModal } from "@/components/CookieConsentModal";
+import { PromoPopupModal } from "@/components/PromoPopupModal";
 import { SupportNotifier } from "@/components/support/notifier";
 import type { Store } from "@/data/catalog";
 import { catalogQuery } from "@/services/catalog";
@@ -315,6 +316,7 @@ function RootComponent() {
                 position={dirFor(i18n.locale) === "rtl" ? "bottom-left" : "bottom-right"}
               />
               <CookieConsentModal />
+              <PromoPopupModal />
             </CartProvider>
           </CountryProvider>
         </AuthProvider>
