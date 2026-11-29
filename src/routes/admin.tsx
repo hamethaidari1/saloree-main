@@ -10,6 +10,7 @@ import { OverviewPanel } from "@/components/admin/overview-panel";
 import { ProductsPanel } from "@/components/admin/products-panel";
 import { StoresPanel } from "@/components/admin/stores-panel";
 import { UsersPanel } from "@/components/admin/users-panel";
+import { PromoPopupPanel } from "@/components/admin/promo-popup-panel";
 import { requirePanel } from "@/lib/auth";
 import { NoAccess, StaffShell } from "@/components/staff/staff-shell";
 import { AuditLogPanel, TeamPanel } from "@/components/staff/team-panels";
@@ -20,6 +21,7 @@ import { VisitorsPanel } from "@/components/staff/visitors-panel";
 
 const TABS = [
   ["overview", "Overview"],
+  ["promo-popup", "Promo popup"],
   ["visitors", "Visitors"],
   ["stores", "Stores"],
   ["applications", "Seller applications"],
@@ -89,6 +91,9 @@ function AdminPanel({
         </TabsList>
         <TabsContent value="overview" className="mt-6">
           <OverviewPanel />
+        </TabsContent>
+        <TabsContent value="promo-popup" className="mt-6">
+          <PromoPopupPanel />
         </TabsContent>
         <TabsContent value="visitors" className="mt-6">
           <VisitorsPanel />
