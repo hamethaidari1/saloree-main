@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CatalogSkeleton } from "@/components/marketplace/shared";
 import { CategoriesPanel } from "@/components/admin/categories-panel";
@@ -26,6 +27,7 @@ const TABS = [
   ["messages", "Messages"],
   ["products", "Products"],
   ["categories", "Categories"],
+  ["hero-slides", "Hero slides"],
   ["homepage", "Homepage"],
   ["texts", "Site texts"],
   ["sellers", "Sellers"],
@@ -51,66 +53,81 @@ function MarketplacePage() {
   const { user, roles, allowed } = Route.useRouteContext();
   const { tab = "overview" } = Route.useSearch();
   const navigate = useNavigate({ from: "/admin/marketplace" });
-  if (!allowed) return <NoAccess panel="marketplace" roles={roles} />;
   const isAdmin = roles.includes("admin");
+  const visibleTabs = isAdmin
+    ? TABS
+    : TABS.filter(([value]) => ["feedback", "categories", "hero-slides"].includes(value));
+  const visibleTab = visibleTabs.some(([value]) => value === tab) ? tab : "feedback";
+  useEffect(() => {
+    if (allowed && visibleTab !== tab) {
+      void navigate({ search: { tab: visibleTab }, replace: true });
+    }
+  }, [allowed, navigate, tab, visibleTab]);
+  if (!allowed) return <NoAccess panel="marketplace" roles={roles} />;
   return (
     <StaffShell
       panel="marketplace"
       email={user.email ?? ""}
       roles={roles}
-      description="Sellers, stores, products, categories and home page content."
+      description={
+        isAdmin
+          ? "Sellers, stores, products, categories and home page content."
+          : "Feedback, categories and home page hero slides."
+      }
     >
       <Tabs
-        value={tab}
+        value={visibleTab}
         onValueChange={(v) => isTab(v) && navigate({ search: { tab: v }, replace: true })}
         className="mt-8"
       >
         <TabsList className="admin-tabs">
-          {TABS.map(([value, label]) => (
+          {visibleTabs.map(([value, label]) => (
             <TabsTrigger key={value} value={value}>
               {value === "messages" ? <StaffMessagesTabLabel /> : label}
             </TabsTrigger>
           ))}
         </TabsList>
-        <TabsContent value="overview" className="mt-6">
+        {isAdmin && <TabsContent value="overview" className="mt-6">
           <MarketplaceOverview />
-        </TabsContent>
-        <TabsContent value="visitors" className="mt-6">
+        </TabsContent>}
+        {isAdmin && <TabsContent value="visitors" className="mt-6">
           {/* admin and content_admin (this panel's roles); the database checks the same. */}
           <VisitorsPanel />
-        </TabsContent>
-        <TabsContent value="stores" className="mt-6">
+        </TabsContent>}
+        {isAdmin && <TabsContent value="stores" className="mt-6">
           {/* The database refuses status changes on your own store unless you're an admin. */}
           <StoresPanel myUserId={user.id} canChangeOwn={isAdmin} canSetLimit={isAdmin} />
-        </TabsContent>
-        <TabsContent value="applications" className="mt-6">
+        </TabsContent>}
+        {isAdmin && <TabsContent value="applications" className="mt-6">
           {/* admin and content_admin review; the database refuses your own profile unless admin. */}
           <SellerApplicationsPanel canReview canSetLimit={isAdmin} />
-        </TabsContent>
-        <TabsContent value="messages" className="mt-6">
+        </TabsContent>}
+        {isAdmin && <TabsContent value="messages" className="mt-6">
           <StaffSupportPanel panel="marketplace" />
-        </TabsContent>
+        </TabsContent>}
         <TabsContent value="feedback" className="mt-6">
           <FeedbackPanel />
         </TabsContent>
-        <TabsContent value="products" className="mt-6">
+        {isAdmin && <TabsContent value="products" className="mt-6">
           <ProductsPanel canDelete={isAdmin} />
-        </TabsContent>
+        </TabsContent>}
         <TabsContent value="categories" className="mt-6">
           <CategoriesPanel />
         </TabsContent>
-        <TabsContent value="homepage" className="mt-6 grid gap-10">
+        <TabsContent value="hero-slides" className="mt-6">
           <ContentPanel table="hero_slides" />
+        </TabsContent>
+        {isAdmin && <TabsContent value="homepage" className="mt-6 grid gap-10">
           <ContentPanel table="homepage_sections" />
           <ContentPanel table="promo_banners" />
           <ContentPanel table="footer_links" />
-        </TabsContent>
-        <TabsContent value="texts" className="mt-6">
+        </TabsContent>}
+        {isAdmin && <TabsContent value="texts" className="mt-6">
           <SiteTextsPanel />
-        </TabsContent>
-        <TabsContent value="sellers" className="mt-6">
+        </TabsContent>}
+        {isAdmin && <TabsContent value="sellers" className="mt-6">
           <SellersPanel />
-        </TabsContent>
+        </TabsContent>}
       </Tabs>
     </StaffShell>
   );
